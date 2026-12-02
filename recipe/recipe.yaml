@@ -1,35 +1,38 @@
-{% set name = "fiftyone" %}
-{% set version = "1.22.1" %}
-{% set python_min = "3.11" %}
+schema_version: 1
+
+context:
+  name: fiftyone
+  version: "1.22.1"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: ${{ name|lower }}
+  version: ${{ version }}
 
 source:
-  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/fiftyone-{{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/${{ name[0] }}/${{ name }}/fiftyone-${{ version }}.tar.gz
   sha256: abed3702e78d0e0fef03a38522604c7310745b15e1adfe4ce214ddc3c45bf71e
   patches:
     # Fiftyone by default ships with their own mongodb (fiftyone-db) to store dataset data
     - 0000-dropin-fiftyone-db.patch
 
 build:
+  number: 1
   noarch: python
-  entry_points:
-    - fiftyone=fiftyone.core.cli:main
-  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
-  number: 0
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - fiftyone=fiftyone.core.cli:main
 
 requirements:
   host:
-    - python {{ python_min }}
+    - python ${{ python_min }}.*
     - importlib-metadata
     - setuptools
     - wheel
     - pip
     - fiftyone-brain >=0.25.0,<1
   run:
-    - python >={{ python_min }}
+    - python >=${{ python_min }}
     - aiofiles
     - argcomplete
     - beautifulsoup4
@@ -42,7 +45,6 @@ requirements:
     - hypercorn >=0.13.2
     - importlib-metadata
     - jinja2 >=3,<4
-#    - python-kaleido !=0.2.1.post1
     - matplotlib-base
     - mongoengine >=0.29.1
     - motor
@@ -73,7 +75,7 @@ requirements:
     - xmltodict
     - universal-analytics-python3 >=1.0.1,<2
     - fiftyone-brain >=0.25.0,<1
-    - mongodb >=6.0 # https://docs.voxel51.com/user_guide/config.html#using-a-different-mongodb-version
+    - mongodb >=6.0  # https://docs.voxel51.com/user_guide/config.html#using-a-different-mongodb-version
     - voxel51-eta >=0.17.0
     - opencv
     - tqdm
@@ -81,22 +83,27 @@ requirements:
     - jsonpatch
     - pypcd4
 
-test:
-  imports:
-    - fiftyone
-    - fiftyone.brain
-  commands:
-    - pip check
-    - fiftyone --help
-  requires:
-    - python {{ python_min }}
-    - pip
+tests:
+  - python:
+      imports:
+        - fiftyone
+        - fiftyone.brain
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - python ${{ python_min }}.*
+        - pip
+    script:
+      - fiftyone --help
 
 about:
-  home: https://github.com/voxel51/fiftyone
-  summary: 'FiftyOne: the open-source tool for building high-quality datasets and computer vision models'
+  summary: "FiftyOne: the open-source tool for building high-quality datasets and computer vision models"
   license: Apache-2.0
   license_file: LICENSE
+  homepage: https://github.com/voxel51/fiftyone
 
 extra:
   recipe-maintainers:
